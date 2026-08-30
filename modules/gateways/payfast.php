@@ -221,12 +221,21 @@ function pf_create_button(array $pfData, bool $isRecurring, string $url, string 
 
     $pfData['signature'] = md5($pfOutput);
 
-    $pfHtml = '<form method="post" action="' . $url . '">';
+    // WHMCS client themes ship Bootstrap, so `btn btn-*` gives the button the
+    // same appearance as the rest of the invoice page. The `payfast-*` classes
+    // are vendor-prefixed hooks so themes can target these buttons directly
+    // without relying on attribute selectors against the form action.
+    $formClass   = 'payfast-form payfast-form-' . ($isRecurring ? 'subscription' : 'once-off');
+    $buttonClass = $isRecurring
+        ? 'btn btn-default payfast-button payfast-button-subscription'
+        : 'btn btn-primary payfast-button payfast-button-once-off';
+
+    $pfHtml = '<form class="' . $formClass . '" method="post" action="' . $url . '">';
     foreach ($pfData as $k => $v) {
         $pfHtml .= '<input type="hidden" name="' . $k . '" value="' . $v . '" />';
     }
     $buttonValue = $isRecurring ? 'Subscribe Using Payfast' : 'Pay Using Payfast';
-    $pfHtml      .= '<input type="submit" value="' . $buttonValue . '"/></form>';
+    $pfHtml      .= '<input type="submit" class="' . $buttonClass . '" value="' . $buttonValue . '"/></form>';
 
     return $pfHtml;
 }
